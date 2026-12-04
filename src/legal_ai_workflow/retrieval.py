@@ -43,6 +43,12 @@ class Chunker:
     """Splits processed documents into paragraph/window chunks with metadata."""
 
     def __init__(self, target_tokens: int = 120, overlap_tokens: int = 25) -> None:
+        if target_tokens < 1:
+            raise ValueError("target_tokens must be at least 1")
+        if overlap_tokens < 0:
+            raise ValueError("overlap_tokens cannot be negative")
+        if overlap_tokens >= target_tokens:
+            raise ValueError("overlap_tokens must be smaller than target_tokens")
         self.target_tokens = target_tokens
         self.overlap_tokens = overlap_tokens
 
@@ -261,6 +267,12 @@ class VectorStore:
         min_score: float = 0.0,
         min_confidence: float | None = None,
     ) -> list[RetrievalResult]:
+        if top_k < 0:
+            raise ValueError("top_k cannot be negative")
+        if min_confidence is not None and not 0.0 <= min_confidence <= 1.0:
+            raise ValueError("min_confidence must be between 0 and 1")
+        if top_k == 0:
+            return []
         if not query.strip():
             return []
         query_vector = self.embedding_model.embed(query)
@@ -301,6 +313,8 @@ class VectorStore:
             store.vectors = [{str(k): float(v) for k, v in vector.items()} for vector in payload.get("vectors", [])]
         else:
             store.vectors = [[float(value) for value in vector] for vector in payload.get("vectors", [])]
+        if len(store.chunks) != len(store.vectors):
+            raise ValueError(f"Corrupt index at {path}: chunk and vector counts differ")
         return store
 
 

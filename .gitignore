@@ -7,3 +7,6 @@ __pycache__/
 venv/
 .env
 *.log
+
+# Older duplicate project snapshot bundled with the source archive
+/pearson-specter-litt-ai/

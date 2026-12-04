@@ -12,6 +12,19 @@ from legal_ai_workflow.retrieval import Chunker, VectorStore
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_chunker_rejects_invalid_window_sizes(self) -> None:
+        for target, overlap in ((0, 0), (10, -1), (10, 10)):
+            with self.subTest(target=target, overlap=overlap), self.assertRaises(ValueError):
+                Chunker(target_tokens=target, overlap_tokens=overlap)
+
+    def test_retrieval_rejects_invalid_limits(self) -> None:
+        store = VectorStore()
+        with self.assertRaises(ValueError):
+            store.query("notice", top_k=-1)
+        with self.assertRaises(ValueError):
+            store.query("notice", min_confidence=1.1)
+        self.assertEqual(store.query("notice", top_k=0), [])
+
     def test_text_ingestion_extracts_structured_fields(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             path = Path(temp_dir) / "notice.txt"

@@ -82,6 +82,7 @@ def build_parser() -> argparse.ArgumentParser:
     demo.add_argument("--processed-dir", default="data/processed")
     demo.add_argument("--index-dir", default="data/index")
     demo.add_argument("--preferences", default="data/preferences.json")
+    demo.add_argument("--feedback-log", default="data/feedback_events.jsonl")
     demo.add_argument("--sample-outputs", default="sample_outputs")
     demo.add_argument("--reset", action="store_true", help="Clear generated data before running")
     demo.set_defaults(func=cmd_run_demo)
@@ -185,7 +186,7 @@ def cmd_run_demo(args: argparse.Namespace) -> int:
             original=str(baseline_path),
             edited=str(edited_path),
             preferences=str(preferences_path),
-            log="data/feedback_events.jsonl",
+            log=args.feedback_log,
         )
     )
 
@@ -212,7 +213,7 @@ def cmd_run_demo(args: argparse.Namespace) -> int:
             original=str(improved_path),
             edited=str(round_two_edit_path),
             preferences=str(preferences_path),
-            log="data/feedback_events.jsonl",
+            log=args.feedback_log,
         )
     )
 
